@@ -366,3 +366,10 @@ input:focus,textarea:focus,select:focus{border-color:#986477;box-shadow:0 0 0 3p
 .rd-inline-menu button{display:flex;align-items:center;gap:8px;text-align:left;padding:9px;border:0;border-radius:5px;background:transparent;color:#39473a;font-size:11px;cursor:pointer;}
 .rd-inline-menu button:hover{background:#f0f3ed;}
 .rd-inline-menu small{color:#92988e;font-size:9px;}
+
+/* Gutenberg-style page-level block inserter */
+.document-page-sheet{position:relative;}
+.rd-page-add-block{position:absolute;left:-18px;top:42px;z-index:8;width:28px;height:28px;border:1px solid #d9dfd5;border-radius:50%;background:#fff;color:#526a4d;font-size:21px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px #17231714;}
+.rd-page-add-block:hover,.rd-page-add-block:focus-visible{background:#eef3eb;border-color:#91a48a;}
+.rd-inline-menu{max-height:70vh;overflow:auto;}
+.rd-inline-menu button{min-height:36px;}
