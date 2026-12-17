@@ -30,13 +30,13 @@ function App(){
   const [busy,setBusy]=useState(false), [showFormat,setShowFormat]=useState(false), [formatTitle,setFormatTitle]=useState(''), [formatInstitution,setFormatInstitution]=useState(''), [formatDescription,setFormatDescription]=useState('');
   const [styleReport,setStyleReport]=useState(null), [dragIndex,setDragIndex]=useState(null);
   const [onboardingOpen,setOnboardingOpen]=useState(false), [onboardingStep,setOnboardingStep]=useState(0);
-  const [isAdmin,setIsAdmin]=useState(false), [adminFormats,setAdminFormats]=useState([]), [adminSubscribers,setAdminSubscribers]=useState([]);
+  const [isAdmin,setIsAdmin]=useState(false), [adminFormats,setAdminFormats]=useState([]), [adminSubscribers,setAdminSubscribers]=useState([]), [adminUsers,setAdminUsers]=useState([]), [adminUserSearch,setAdminUserSearch]=useState('');
   const [newsletterOptIn,setNewsletterOptIn]=useState(false), [newsletterBusy,setNewsletterBusy]=useState(false);
   const [adminFormatTitle,setAdminFormatTitle]=useState(''), [adminInstitution,setAdminInstitution]=useState(''), [adminLevel,setAdminLevel]=useState('Undergraduate'), [adminType,setAdminType]=useState('Project'), [adminDescription,setAdminDescription]=useState(''), [adminSourceUrl,setAdminSourceUrl]=useState('');
   const [adminFont,setAdminFont]=useState('Times New Roman'), [adminFontSize,setAdminFontSize]=useState('12'), [adminSpacing,setAdminSpacing]=useState('1.5'), [adminMargins,setAdminMargins]=useState('1 inch'), [adminCitation,setAdminCitation]=useState('APA 7');
 
   useEffect(()=>{ supabase.auth.getSession().then(({data})=>setSession(data.session)); const {data:{subscription}}=supabase.auth.onAuthStateChange((_e,s)=>setSession(s)); return ()=>subscription.unsubscribe(); },[]);
-  useEffect(()=>{ if(session){loadWorkspace();loadAdminAccess();loadNewsletterPreference();if(session.user.user_metadata?.researchdesk_onboarding_completed!==true){setOnboardingStep(0);setOnboardingOpen(true);}} else {setProjects([]);setActive(null);setIsAdmin(false);setAdminFormats([]);setAdminSubscribers([]);setNewsletterOptIn(false);setOnboardingOpen(false);} },[session]);
+  useEffect(()=>{ if(session){loadWorkspace();loadAdminAccess();loadNewsletterPreference();if(session.user.user_metadata?.researchdesk_onboarding_completed!==true){setOnboardingStep(0);setOnboardingOpen(true);}} else {setProjects([]);setActive(null);setIsAdmin(false);setAdminFormats([]);setAdminSubscribers([]);setAdminUsers([]);setNewsletterOptIn(false);setOnboardingOpen(false);} },[session]);
   useEffect(()=>{ if(active?.id) loadProject(active.id); },[active?.id]);
   useEffect(()=>{ if(notice||error){const t=setTimeout(()=>{setNotice('');setError('')},5000);return ()=>clearTimeout(t)} },[notice,error]);
 
@@ -57,10 +57,12 @@ function App(){
   async function loadAdminData(){
     const [f,s]=await Promise.all([
       supabase.from('academic_formats').select('*').order('created_at',{ascending:false}),
-      supabase.from('newsletter_subscribers').select('id,email,status,consent_at,unsubscribed_at').order('created_at',{ascending:false})
+      supabase.from('newsletter_subscribers').select('id,user_id,email,status,consent_at,unsubscribed_at').order('created_at',{ascending:false}),
+      supabase.functions.invoke('admin-users',{body:{}})
     ]);
     if(f.error||s.error){setError(errText(f.error||s.error));return;}
     setAdminFormats(f.data||[]);setAdminSubscribers(s.data||[]);
+    if(u.error){setError('Account list could not be loaded: '+errText(u.error));setAdminUsers([]);}else setAdminUsers(u.data?.users||[]);
   }
   async function loadNewsletterPreference(){
     const {data}=await supabase.from('newsletter_subscribers').select('status').eq('user_id',session.user.id).maybeSingle();
@@ -152,6 +154,12 @@ const ins=await supabase.from('project_assets').insert({project_id:active.id,use
         <section className="panel"><div className="panel-head"><div><span className="eyebrow">COMMUNITY</span><h2>Newsletter subscribers</h2></div><span className="soft-tag">{adminSubscribers.filter(x=>x.status==='subscribed').length} opted in</span></div>
           <p className="tiny">Only people who explicitly subscribe appear here. Student account emails are not automatically added to marketing mail.</p>
           <div className="admin-subscriber-list">{adminSubscribers.filter(x=>x.status==='subscribed').map(x=><div key={x.id}><strong>{x.email}</strong><small>Subscribed {dateLabel(x.consent_at)}</small></div>)}{!adminSubscribers.some(x=>x.status==='subscribed')&&<div className="empty-inline">No newsletter subscribers yet.</div>}</div>
+        </section>
+        <section className="panel"><div className="panel-head"><div><span className="eyebrow">ACCOUNT DIRECTORY</span><h2>Registered users</h2></div><span className="soft-tag">{adminUsers.length} accounts</span></div>
+          <p className="tiny">Account emails are shown for support and account administration. Only users who separately subscribe are newsletter recipients.</p>
+          <label className="admin-user-search">Search by name or email<input value={adminUserSearch} onChange={e=>setAdminUserSearch(e.target.value)} placeholder="Search registered accounts…"/></label>
+          <div className="admin-subscriber-list">{adminUsers.filter(u=>(u.email+' '+u.full_name).toLowerCase().includes(adminUserSearch.toLowerCase())).slice(0,10).map(u=>{const sub=adminSubscribers.find(x=>x.user_id===u.id&&x.status==='subscribed');return <div key={u.id}><strong>{u.full_name||'Researcher'} · {u.email}</strong><small>Joined {dateLabel(u.created_at)} · {u.email_confirmed_at?'Email confirmed':'Email not confirmed'} · {sub?'Newsletter opted in':'No newsletter consent'}</small></div>})}{!adminUsers.length&&<div className="empty-inline">No registered accounts found.</div>}</div>
+          <p className="tiny">{adminUsers.filter(u=>(u.email+' '+u.full_name).toLowerCase().includes(adminUserSearch.toLowerCase())).length>10?'Showing the first 10 matches. Refine your search to find another account.':''}</p>
         </section>
       </div>
     </div>
