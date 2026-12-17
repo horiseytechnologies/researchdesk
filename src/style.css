@@ -1200,3 +1200,98 @@ input:focus,textarea:focus,select:focus{
   .document-page-content { padding: 18px 15px 26px !important; }
   .document-workspace { padding: 8px; }
 }
+
+
+/* Mobile manuscript pages remain true A4, scaled to fit the phone viewport. */
+@media (max-width: 760px) {
+  .document-workspace {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 8px !important;
+    gap: 8px !important;
+  }
+
+  .document-page-navigator {
+    position: static !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    padding: 0 0 6px !important;
+    gap: 6px !important;
+  }
+
+  .page-navigator-heading { flex: 0 0 auto; }
+  .page-thumbnail-button {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: 46px !important;
+    padding: 6px 9px !important;
+  }
+  .page-thumbnail { display: none !important; }
+  .page-thumbnail-label { margin: 0 !important; white-space: nowrap; }
+
+  .document-page-list {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    padding: 0 0 18px !important;
+    gap: 14px !important;
+    transform: none !important;
+    zoom: 1 !important;
+  }
+
+  .document-page-sheet {
+    position: relative !important;
+    flex: 0 0 auto !important;
+    width: min(100%, 210mm) !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    aspect-ratio: 210 / 297 !important;
+    box-sizing: border-box !important;
+    padding: 11.9% !important;
+    margin: 0 auto !important;
+    overflow: hidden !important;
+    border-radius: 2px;
+  }
+
+  .document-page-number {
+    top: 4.76% !important;
+    right: 8.57% !important;
+    font-size: clamp(5px, 1.7vw, 8px) !important;
+  }
+
+  .document-page-content {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    box-sizing: border-box !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overflow-wrap: anywhere !important;
+    font-size: clamp(6px, 2.1vw, 10px) !important;
+    line-height: 1.65 !important;
+  }
+
+  .document-page-content p { margin-bottom: 4pt !important; }
+  .document-page-content img { max-width: 100% !important; height: auto !important; }
+  .document-page-content table { max-width: 100% !important; }
+
+  .document-page-sheet.active { outline-offset: 1px !important; }
+}
