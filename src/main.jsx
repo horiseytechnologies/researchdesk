@@ -205,7 +205,7 @@ const ins=await supabase.from('project_assets').insert({project_id:active.id,use
     const instructions={...formatBlueprint,imported_at:new Date().toISOString(),schema_version:2};
     const r=await supabase.from('academic_formats').insert({
       title:formatTitle.trim()||identity.format_title,
-      institution:formatInstitution.trim()||identity.institution||null,
+      institution:identity.institution||null,
       academic_level:identity.academic_level||'Not stated in the source',
       format_type:identity.document_type||'Academic document',
       description:formatDescription.trim()||null,
