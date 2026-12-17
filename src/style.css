@@ -1406,3 +1406,32 @@ input:focus,textarea:focus,select:focus{
   .dog-answers button{min-height:62px;padding:13px 14px;font-size:16px}
   .dog-feedback p{font-size:14px}
 }
+
+/* DogMail: XP-powered messages and friend-to-friend replies */
+.dog-mail-card{max-width:650px;margin:18px auto;padding:28px;border:1px solid rgba(255,255,255,.96);border-radius:24px;background:rgba(255,255,255,.92);box-shadow:0 12px 34px rgba(72,91,128,.08)}
+.dog-mail-card h2{margin:7px 0 8px;color:#34445d;font-size:30px;letter-spacing:-.8px}
+.dog-mail-card>p{margin:0 0 20px;color:#8794a8;font-size:13px;line-height:1.6}
+.dog-mail-types{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0 20px}
+.dog-mail-types button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:13px 6px;border:1px solid #e8edf5;border-radius:14px;background:#fbfcff;color:#596b84}
+.dog-mail-types button.selected{border-color:#91a9d5;background:#f0f5ff;box-shadow:0 0 0 2px rgba(125,153,204,.1)}
+.dog-mail-types button>span{font-size:23px}
+.dog-mail-types strong{font-size:11px}
+.dog-mail-types small{font-size:10px;color:#91a0b4}
+.dog-mail-card label{display:grid;gap:7px;margin:13px 0;color:#60718a;font-size:12px;font-weight:700}
+.dog-mail-card input,.dog-mail-card textarea{width:100%;min-width:0;padding:12px 13px;border:1px solid #e5eaf2;border-radius:12px;background:#fbfcff;color:#43536b;font:inherit;font-size:14px;resize:vertical}
+.dog-mail-send{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;padding-top:17px;border-top:1px solid #edf0f5}
+.dog-mail-send>span{color:#8b98ab;font-size:11px}
+.dog-mail-send b{color:#627fae}
+.dog-mail-send button,.dog-mail-reply button{min-height:44px;padding:0 17px;border:0;border-radius:12px;background:linear-gradient(110deg,#719bd2,#8b9fe0);color:#fff}
+.dog-mail-incoming{text-align:center}
+.dog-mail-incoming .dog-mascot{margin:0 auto 14px}
+.dog-mail-from{margin:0 0 14px!important}
+.dog-mail-incoming blockquote{margin:0;padding:20px;border-radius:16px;background:#f3f6fc;color:#465873;font-size:17px;line-height:1.7;text-align:left;white-space:pre-wrap}
+.dog-mail-puzzle{margin-top:14px;padding:17px;border-radius:15px;background:#fff8e9;text-align:left}
+.dog-mail-puzzle>strong{font-size:10px;letter-spacing:1px;color:#a17c3e}
+.dog-mail-puzzle p{color:#5c6c84;font-size:14px;line-height:1.6}
+.dog-mail-puzzle details{margin-top:10px;color:#8b744b;font-size:12px;cursor:pointer}
+.dog-mail-reply{margin:18px 0;text-align:left}
+.dog-mail-reply button{width:100%}
+.dog-mail-incoming>.secondary{min-height:42px;margin-top:12px;padding:0 16px;border:1px solid #e5eaf3;border-radius:12px;background:white;color:#7184a2}
+@media(max-width:560px){.dog-mail-card{padding:21px 15px;border-radius:19px}.dog-mail-card h2{font-size:25px}.dog-mail-types{grid-template-columns:repeat(2,minmax(0,1fr))}.dog-mail-send{align-items:stretch;flex-direction:column}.dog-mail-send button{width:100%}}
