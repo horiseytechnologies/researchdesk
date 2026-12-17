@@ -196,7 +196,7 @@ function App(){
   }
   const visibleProjects=useMemo(()=>projects.filter(p=>(p.title+' '+(p.research_topic||'')).toLowerCase().includes(search.toLowerCase())),[projects,search]);
   const chosenFormat=formats.find(f=>f.id===(formatId||active?.format_id));
-  function updatePageContent(index,html){setPageContents(current=>{const next=[...current];next[index]=html;setDraftHtml(next.join(PAGE_SEPARATOR));setDraft(next.map(htmlToPlainText).join('\\n\\n'));return next;});}
+  function updatePageContent(index,html){const next=[...pageContents];next[index]=html;setPageContents(next);setDraftHtml(next.join(PAGE_SEPARATOR));setDraft(next.map(htmlToPlainText).join('\\n\\n'));}
   function addDocumentPage(){const nextIndex=pageContents.length;setPageContents(current=>[...current,'<p><br/></p>']);setDraftHtml(current=>current+PAGE_SEPARATOR+'<p><br/></p>');setActivePageIndex(nextIndex);setNotice('Page '+(nextIndex+1)+' added.');}
   function applyEditorCommand(command,value=null){editorRef.current?.focus();document.execCommand(command,false,value);if(editorRef.current)updatePageContent(activePageIndex,editorRef.current.innerHTML);}
   function insertEditorHeading(){applyEditorCommand('formatBlock','<h2>');}
