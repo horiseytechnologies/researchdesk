@@ -783,3 +783,19 @@ input:focus,textarea:focus,select:focus{
   .sidebar.mobile-open{padding-bottom:max(16px,env(safe-area-inset-bottom))}
   .toast{bottom:max(12px,env(safe-area-inset-bottom))}
 }
+
+@media(max-width:760px){
+  .document-workspace{display:flex;flex-direction:column;align-items:stretch;gap:12px;max-height:72dvh;min-height:420px}
+  .document-page-navigator{
+    position:static;display:flex;flex-direction:row;align-items:flex-start;
+    gap:8px;width:100%;max-height:none;overflow-x:auto;overflow-y:hidden;
+    padding:2px 2px 8px;scrollbar-width:thin;
+  }
+  .page-navigator-heading{flex:0 0 auto;display:flex;flex-direction:column;gap:4px;align-items:flex-start;padding:8px 5px}
+  .page-thumbnail-button{flex:0 0 58px;width:58px;padding:4px}
+  .page-thumbnail{width:50px;padding:5px}
+  .page-thumbnail small{font-size:5px}
+  .page-thumbnail-label{text-align:center;font-size:8px}
+  .thumbnail-add-page{flex:0 0 auto;align-self:center;white-space:nowrap}
+  .document-page-list{align-self:flex-start}
+}
