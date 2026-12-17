@@ -1372,3 +1372,23 @@ input:focus,textarea:focus,select:focus{
  .dog-answers button{font-size:12px;min-height:50px}
 }
 @media(prefers-reduced-motion:reduce){.researchdog-float{transition:none}.dog-progress span{transition:none}}
+
+/* ResearchDog: playful modes and progression */
+.dog-mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;max-width:570px;margin:0 auto}
+.dog-mode-grid button{display:grid;grid-template-columns:42px 1fr;grid-template-rows:auto auto;align-items:center;gap:2px 10px;padding:14px;text-align:left;border:1px solid #e8edf5;border-radius:16px;background:rgba(255,255,255,.86);color:#445570;cursor:pointer;transition:transform .16s ease,box-shadow .16s ease}
+.dog-mode-grid button:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(72,91,128,.09)}
+.dog-mode-grid button>span{grid-row:1/3;width:40px;height:40px;display:grid;place-items:center;border-radius:13px;background:#f0f4fb;font-size:21px}
+.dog-mode-grid button strong{font-size:13px}
+.dog-mode-grid button small{font-size:10px;color:#91a0b4}
+.dog-rankings{max-width:600px;margin:10px auto;padding:28px;border:1px solid rgba(255,255,255,.95);border-radius:23px;background:rgba(255,255,255,.9);text-align:center;box-shadow:0 10px 30px rgba(72,91,128,.07)}
+.dog-rankings .dog-mascot{margin-bottom:12px}
+.dog-rankings h2{margin:8px 0;color:#34445d;font-size:28px}
+.dog-rankings>p{color:#8b98ab;font-size:12px;line-height:1.6}
+.dog-rank-list{display:grid;gap:7px;margin:18px 0;text-align:left}
+.dog-rank-list>div{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:8px;padding:11px 13px;border:1px solid #edf0f5;border-radius:12px;color:#a4afbe}
+.dog-rank-list>div.unlocked{border-color:#dce9df;background:#f4faf5;color:#587d64}
+.dog-rank-list>div>span{font-size:13px}
+.dog-rank-list strong{font-size:12px}
+.dog-rank-list small{font-size:10px}
+.dog-rankings>.secondary{min-height:42px;padding:0 16px;border:1px solid #e5eaf3;border-radius:12px;background:white;color:#7184a2}
+@media(max-width:760px){.dog-mode-grid{gap:8px}.dog-mode-grid button{padding:11px;grid-template-columns:34px 1fr;gap:2px 8px}.dog-mode-grid button>span{width:34px;height:34px;font-size:18px}.dog-rankings{padding:20px 14px}}
