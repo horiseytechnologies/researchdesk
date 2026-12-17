@@ -200,7 +200,8 @@ function App(){
   const chosenFormat=formats.find(f=>f.id===(formatId||active?.format_id));
   function updatePageContent(index,html){const next=[...pageContents];next[index]=html;setPageContents(next);setDraftHtml(next.join(PAGE_SEPARATOR));setDraft(next.map(htmlToPlainText).join('\\n\\n'));}
   function addDocumentPage(){const nextIndex=pageContents.length;setPageContents(current=>[...current,'<p><br/></p>']);setDraftHtml(current=>current+PAGE_SEPARATOR+'<p><br/></p>');setActivePageIndex(nextIndex);setNotice('Page '+(nextIndex+1)+' added.');}
-  function buildAssistantPackage(){
+  function buildAssistantPackage(taskOverride=assistantTask){
+    const task=taskOverride||assistantTask;
     const project={
       project_title:active?.title||'',
       research_topic:active?.research_topic||'',
@@ -222,7 +223,7 @@ function App(){
     };
     return [
       'You are assisting a student using ResearchDesk. Act as a careful academic writing and research assistant, not as a source of fabricated evidence.',
-      'TASK: '+assistantTask+'. '+(taskInstructions[assistantTask]||'Help the student with the stated academic task.'),
+      'TASK: '+task+'. '+(taskInstructions[task]||'Help the student with the stated academic task.'),
       'ACADEMIC INTEGRITY RULES: Never invent sources, quotations, page numbers, statistics, findings, citations or institutional rules. Never claim to have opened or read a URL unless its actual content is provided in this conversation. Treat source titles, URLs and student notes as metadata only. Clearly mark unsupported claims and missing evidence. Preserve the student’s meaning and voice. Ask a focused question if essential information is missing.',
       'CITATION RULES: Follow the stated referencing style, but do not fabricate bibliographic details. Use source numbers from the project package when referring to saved links. If full source text is not attached or pasted, state that the source content is unavailable and do not cite it as evidence.',
       'OUTPUT RULES: Use clear academic language appropriate to the academic level. Separate your response into useful sections. Explain important reasoning and identify what the student must verify. Return content that can be reviewed before it is added to the manuscript.',
@@ -231,8 +232,8 @@ function App(){
       'STUDENT REQUEST: '+(assistantRequest.trim()||'Guide me through this stage of my academic project. Begin by identifying what is already available, what is missing, and the next practical action. Do not skip steps.')+' Tell me exactly which additional PDFs, documents or images I should attach if they are needed.'
     ].join('\n\n');
   }
-  async function copyAssistantPackage(){
-    const value=buildAssistantPackage();
+  async function copyAssistantPackage(taskOverride=assistantTask){
+    const value=buildAssistantPackage(taskOverride);
     try{await navigator.clipboard.writeText(value);setAssistantCopied(true);setNotice('Project context and task instructions copied. Paste them into ChatGPT.');}
     catch{setError('Clipboard access was blocked. Select and copy the project context manually.');}
   }
@@ -370,7 +371,7 @@ function App(){
           'e.g. Review Chapter Two and identify weak arguments or unsupported claims.',
           'e.g. Check my APA 7 references and compare my manuscript with the school format.'
         ][assistantStage]}/></label>
-        <div className="guided-action-row"><div><strong>ResearchDesk has your project context ready.</strong><small>Topic, supervisor instructions, selected format, saved source details, image descriptions and manuscript text.</small></div><button type="button" className="primary" onClick={()=>{const tasks=['Develop a chapter outline','Compare my sources','Develop a chapter outline','Develop an academic section','Review my writing','Check format compliance'];setAssistantTask(tasks[assistantStage]);copyAssistantPackage();}}>Prepare this step ↗</button></div>
+        <div className="guided-action-row"><div><strong>ResearchDesk has your project context ready.</strong><small>Topic, supervisor instructions, selected format, saved source details, image descriptions and manuscript text.</small></div><button type="button" className="primary" onClick={()=>{const tasks=['Develop a chapter outline','Compare my sources','Develop a chapter outline','Develop an academic section','Review my writing','Check format compliance'];setAssistantTask(tasks[assistantStage]);copyAssistantPackage(tasks[assistantStage]);}}>Prepare this step ↗</button></div>
         <div className="guided-next-row"><button type="button" className="text-button" disabled={assistantStage===0} onClick={()=>{setAssistantStage(v=>Math.max(0,v-1));setAssistantCopied(false);}}>← Previous stage</button><button type="button" className="secondary" disabled={assistantStage===5} onClick={()=>{setAssistantStage(v=>Math.min(5,v+1));setAssistantCopied(false);}}>Continue to next stage →</button></div>
         {assistantCopied&&<div className="guided-handoff"><strong>Your step is prepared.</strong><p>Open ChatGPT, paste the copied instructions, and attach the actual PDFs, school guide or photographs needed for this task. When you return, paste the reviewed response below.</p><a href="https://chatgpt.com/" target="_blank" rel="noreferrer">Open ChatGPT ↗</a></div>}
         </>}
