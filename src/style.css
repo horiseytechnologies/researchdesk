@@ -189,3 +189,24 @@ input:focus,textarea:focus,select:focus{border-color:#986477;box-shadow:0 0 0 3p
 .document-page-sheet{width:210mm;max-width:none}
 @media(max-width:900px){.document-page-sheet{width:210mm;max-width:none}}
 @media(max-width:560px){.zoom-controls{margin-left:0}.document-toolbar{align-items:center}}
+
+/* Free ChatGPT-assisted research workflow */
+.research-assistant{max-width:1180px;margin:0 auto}
+.assistant-explainer{background:#f2eae4;border:1px solid #e6d8ce;border-radius:10px;padding:18px 21px;margin:16px 0 18px}
+.assistant-explainer strong,.assistant-integrity strong{font-size:12px;color:#573744}
+.assistant-explainer p,.assistant-integrity p{font-size:10px;line-height:1.8;color:#786b6c;margin:6px 0 0}
+.assistant-columns{display:grid;grid-template-columns:minmax(280px,.85fr) minmax(360px,1.15fr);gap:16px;align-items:start}
+.assistant-columns .panel{padding:21px}
+.assistant-columns h3{font-family:'Playfair Display';font-size:20px;font-weight:500;color:#403035;margin:8px 0 17px}
+.assistant-columns label{display:grid;gap:7px;font-size:10px;font-weight:650;color:#665558;margin:12px 0}
+.assistant-columns select,.assistant-columns textarea{width:100%;border:1px solid #e2d8d1;border-radius:7px;background:#fffdfa;padding:11px 12px;color:#403638;font:inherit;font-size:11px;line-height:1.7}
+.assistant-columns textarea{resize:vertical}
+.assistant-context-summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0}
+.assistant-context-summary>div{background:#f7f3ee;border:1px solid #eee5de;border-radius:7px;padding:10px;display:grid;gap:5px;min-width:0}
+.assistant-context-summary span{font-size:8px;letter-spacing:.8px;color:#927d77}
+.assistant-context-summary strong{font-size:10px;color:#55464a;overflow-wrap:anywhere}
+.assistant-chatgpt-link{display:block;text-align:center;margin:13px 0 4px;color:#704553;font-size:10px;font-weight:700;text-decoration:none}
+.assistant-chatgpt-link:hover{text-decoration:underline}
+.assistant-import-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px}
+.assistant-integrity{background:#f8f5ef;border-left:3px solid #a88450;padding:15px 18px;margin-top:17px}
+@media(max-width:820px){.assistant-columns{grid-template-columns:1fr}}
