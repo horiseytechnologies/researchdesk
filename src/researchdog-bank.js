@@ -1,10 +1,11 @@
 // ResearchDog's expandable, offline question universe.
 // 10 puzzle families x 100 parameterised variants = 1,000 distinct questions.
 const bank = [];
-const add = (q, options, answer, why, category, difficulty='Easy') => bank.push({
-  id: 'rd-' + String(bank.length + 1).padStart(4,'0'),
-  q, options, answer, why, category, difficulty
-});
+const add = (q, options, answer, why, category, difficulty='Easy') => {
+  const shift=(bank.length*7+Math.floor(bank.length/3))%3;
+  const arranged=options.map((_,i)=>options[(i+shift)%3]);
+  bank.push({id:'rd-'+String(bank.length+1).padStart(4,'0'),q,options:arranged,answer:(answer-shift+3)%3,why,category,difficulty});
+};
 const shuffleOptions = (correct, wrong1, wrong2) => [correct, wrong1, wrong2];
 
 // 1. Arithmetic sequences
