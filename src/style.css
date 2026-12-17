@@ -1295,3 +1295,10 @@ input:focus,textarea:focus,select:focus{
 
   .document-page-sheet.active { outline-offset: 1px !important; }
 }
+
+.welcome-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.invite-button{white-space:nowrap}
+@media(max-width:560px){
+ .welcome-actions{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .welcome-actions button{width:100%;min-height:44px;padding:10px 8px;font-size:12px}
+}
