@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/researchdog",
+      "destination": "/"
+    },
+    {
+      "source": "/researchdog/",
+      "destination": "/"
+    }
+  ]
+}
