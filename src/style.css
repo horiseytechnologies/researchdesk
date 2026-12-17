@@ -1047,3 +1047,6 @@ input:focus,textarea:focus,select:focus{
  .welcome-actions{flex-direction:column-reverse}
  .welcome-actions button{width:100%}
 }
+
+.account-link{display:block;margin:10px 0 6px;padding:0;border:0;background:transparent;color:var(--rd-muted);font:inherit;font-size:11px;text-align:left;cursor:pointer}
+.account-link:hover{color:var(--rd-burgundy);text-decoration:underline}
