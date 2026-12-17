@@ -352,3 +352,10 @@ input:focus,textarea:focus,select:focus{border-color:#986477;box-shadow:0 0 0 3p
 .manuscript-image-choice strong{font-size:10px;overflow-wrap:anywhere}
 .manuscript-image-choice small{font-size:9px;color:#858b81;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .manuscript-image-choice>b{font-size:9px;color:#52684e}
+
+/* Manuscript image blocks: paired image and caption remain one editable unit. */
+.rd-image-block{box-sizing:border-box;max-width:100%;width:fit-content;min-width:180px;resize:both;overflow:auto;border:1px solid transparent;border-radius:4px;padding:5px;cursor:move;}
+.rd-image-block:focus-within,.rd-image-block:hover{border-color:#cbd4c5;}
+.rd-image-block img{display:block;width:100%;height:auto;max-width:100%;object-fit:contain;}
+.rd-image-block figcaption{min-width:120px;cursor:text;}
+.document-page-content[dir="ltr"]{direction:ltr;text-align:left;unicode-bidi:plaintext;}
