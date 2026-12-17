@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createClient } from '@supabase/supabase-js';
-import { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType } from 'docx';
+import { Document, Packer, Paragraph, TextRun, ImageRun, HeadingLevel, AlignmentType } from 'docx';
 import { jsPDF } from 'jspdf';
 import './style.css';
 
@@ -148,8 +148,70 @@ function App(){
   async function saveDraft(){if(!active)return;setBusy(true);const next=(versions[0]?.version_number||0)+1;const cleanDoc=new DOMParser().parseFromString(draftHtml||'<p><br/></p>','text/html');cleanDoc.querySelectorAll('figure[data-asset-id] img').forEach(img=>img.removeAttribute('src'));const storedHtml=cleanDoc.body.innerHTML;const r=await supabase.from('manuscript_versions').insert({project_id:active.id,user_id:session.user.id,title:draftTitle,plain_text:draft,content:{format_id:formatId||active.format_id||null,html:storedHtml},version_number:next,generation_status:'manual'}).select().single();if(r.error)setError(errText(r.error));else{setVersions(v=>[r.data,...v]);setNotice('Draft saved as version '+next+'.');await updateProject({status:'review'});}setBusy(false);}
   function fitPageToWorkspace(){const workspace=workspaceRef.current;const navigator=workspace?.querySelector('.document-page-navigator');if(!workspace)return;const available=workspace.clientWidth-(navigator?.getBoundingClientRect().width||142)-90;setZoom(Math.max(30,Math.min(100,Math.floor(available/793.7*100))));}
   function buildOutline(){const title=active.title||'Research project';const topic=active.research_topic||title;const outline='TITLE\n'+title+'\n\nABSTRACT\n[Write a concise summary of the research problem, aim, method, key findings and conclusion.]\n\nCHAPTER ONE: INTRODUCTION\n1.1 Background to the Study\n[Introduce the topic and establish its context.]\n\n1.2 Statement of the Problem\n[Explain the specific problem the research addresses.]\n\n1.3 Aim and Objectives\n[Aim: '+topic+'.]\n[List specific, measurable objectives.]\n\n1.4 Research Questions\n[State questions aligned with the objectives.]\n\n1.5 Significance of the Study\n[Explain who benefits and how.]\n\n1.6 Scope of the Study\n[Define the subject, location, period and boundaries.]\n\nCHAPTER TWO: LITERATURE REVIEW\n2.1 Conceptual Review\n[Define key concepts using your saved sources.]\n\n2.2 Theoretical Framework\n[Explain relevant theories and why they apply.]\n\n2.3 Review of Related Studies\n[Compare methods, arguments, findings and gaps across sources.]\n\n2.4 Research Gap\n[Identify what existing literature has not adequately addressed.]\n\nCHAPTER THREE: METHODOLOGY\n[Describe research design, population/sample, instruments, procedure and analysis.]\n\nCHAPTER FOUR: PRESENTATION AND DISCUSSION\n[Present findings, figures and photographs in the order you arranged them. Interpret each item.]\n\nCHAPTER FIVE: SUMMARY, CONCLUSION AND RECOMMENDATIONS\n[Summarise findings, answer research questions and make evidence-based recommendations.]\n\nREFERENCES\n[Add only sources you have read and verified. Apply '+(active.referencing_style||'APA 7')+'.]';const html=plainTextToHtml(outline);setDraft(outline);setDraftHtml(html);setPageContents([html]);setActivePageIndex(0);setDraftTitle(title+' | Working outline');setSection('manuscript');setNotice('A research outline has been added. Replace the prompts with your own verified research.');}
-  async function exportDocx(){const lines=draft.split('\n');const children=lines.map(line=>{const t=line.trim();if(!t)return new Paragraph({text:''});const heading=/^(CHAPTER|ABSTRACT|REFERENCES|[1-5]\.\d)/i.test(t);return new Paragraph({children:[new TextRun({text:line,bold:heading})],spacing:{after:160,line:480},...(heading?{heading:HeadingLevel.HEADING_2}:{})});});const doc=new Document({sections:[{properties:{page:{margin:{top:1440,right:1440,bottom:1440,left:1440}}},children:[new Paragraph({text:draftTitle,heading:HeadingLevel.TITLE,alignment:AlignmentType.CENTER}),...children]}]});const blob=await Packer.toBlob(doc);downloadBlob(blob,(draftTitle||'research-draft')+'.docx');}
-  function exportPdf(){const pdf=new jsPDF({unit:'pt',format:'a4'});const margin=55,width=pdf.internal.pageSize.getWidth()-margin*2;let y=65;pdf.setFont('times','bold');pdf.setFontSize(18);pdf.text(draftTitle,margin,y,{maxWidth:width});y+=36;pdf.setFont('times','normal');pdf.setFontSize(11);for(const para of draft.split('\n')){if(y>pdf.internal.pageSize.getHeight()-60){pdf.addPage();y=60;}const isHead=/^(CHAPTER|ABSTRACT|REFERENCES|[1-5]\.\d)/i.test(para.trim());pdf.setFont('times',isHead?'bold':'normal');const lines=pdf.splitTextToSize(para||' ',width);pdf.text(lines,margin,y);y+=lines.length*17+7;}pdf.save((draftTitle||'research-draft')+'.pdf');}
+  async function exportDocx(){
+    setBusy(true);
+    try{
+      const parsed=new DOMParser().parseFromString(draftHtml||'<p><br/></p>','text/html');
+      const children=[new Paragraph({text:draftTitle,heading:HeadingLevel.TITLE,alignment:AlignmentType.CENTER})];
+      for(const node of [...parsed.body.children]){
+        if(node.matches('figure[data-asset-id]')){
+          const asset=assets.find(a=>a.id===node.getAttribute('data-asset-id'));
+          if(asset){
+            const file=await supabase.storage.from(BUCKET).download(asset.storage_path);
+            if(!file.error){
+              const bitmap=await createImageBitmap(file.data);
+              const scale=Math.min(500/bitmap.width,560/bitmap.height,1);
+              const bytes=new Uint8Array(await file.data.arrayBuffer());
+              children.push(new Paragraph({children:[new ImageRun({data:bytes,transformation:{width:Math.round(bitmap.width*scale),height:Math.round(bitmap.height*scale)}})],alignment:AlignmentType.CENTER}));
+              bitmap.close();
+            }
+          }
+          const caption=node.querySelector('figcaption')?.textContent?.trim();
+          if(caption)children.push(new Paragraph({children:[new TextRun({text:caption,italics:true})],alignment:AlignmentType.CENTER,spacing:{after:180}}));
+        }else{
+          const value=node.innerText||node.textContent||'';
+          if(!value.trim())continue;
+          const heading=/^(CHAPTER|ABSTRACT|REFERENCES|[1-5]\.\d)/i.test(value.trim())||/^H[1-3]$/.test(node.tagName);
+          children.push(new Paragraph({children:[new TextRun({text:value,bold:heading})],spacing:{after:160,line:480},...(heading?{heading:HeadingLevel.HEADING_2}:{})}));
+        }
+      }
+      const doc=new Document({sections:[{properties:{page:{margin:{top:1440,right:1440,bottom:1440,left:1440}}},children}]});
+      const blob=await Packer.toBlob(doc);downloadBlob(blob,(draftTitle||'research-draft')+'.docx');
+    }catch(e){setError('Word export failed: '+errText(e));}
+    setBusy(false);
+  }
+  async function exportPdf(){
+    setBusy(true);
+    try{
+      const pdf=new jsPDF({unit:'pt',format:'a4'});const margin=55,width=pdf.internal.pageSize.getWidth()-margin*2;let y=65;
+      pdf.setFont('times','bold');pdf.setFontSize(18);pdf.text(draftTitle,margin,y,{maxWidth:width});y+=36;
+      const parsed=new DOMParser().parseFromString(draftHtml||'<p><br/></p>','text/html');
+      for(const node of [...parsed.body.children]){
+        if(node.matches('figure[data-asset-id]')){
+          const asset=assets.find(a=>a.id===node.getAttribute('data-asset-id'));
+          if(asset){
+            const file=await supabase.storage.from(BUCKET).download(asset.storage_path);
+            if(!file.error){
+              const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file.data);});
+              const bitmap=await createImageBitmap(file.data);const scale=Math.min(width/bitmap.width,360/bitmap.height,1);const w=bitmap.width*scale,h=bitmap.height*scale;
+              if(y+h+45>pdf.internal.pageSize.getHeight()-50){pdf.addPage();y=55;}
+              pdf.addImage(dataUrl,asset.mime_type?.includes('png')?'PNG':'JPEG',margin,y,w,h);y+=h+8;bitmap.close();
+            }
+          }
+          const caption=node.querySelector('figcaption')?.textContent?.trim();
+          if(caption){pdf.setFont('times','italic');pdf.setFontSize(10);const lines=pdf.splitTextToSize(caption,width);pdf.text(lines,margin,y);y+=lines.length*14+14;}
+        }else{
+          const value=node.innerText||node.textContent||'';if(!value.trim())continue;
+          const heading=/^(CHAPTER|ABSTRACT|REFERENCES|[1-5]\.\d)/i.test(value.trim())||/^H[1-3]$/.test(node.tagName);
+          pdf.setFont('times',heading?'bold':'normal');pdf.setFontSize(11);const lines=pdf.splitTextToSize(value,width);
+          if(y+lines.length*17+8>pdf.internal.pageSize.getHeight()-55){pdf.addPage();y=55;}
+          pdf.text(lines,margin,y);y+=lines.length*17+7;
+        }
+      }
+      pdf.save((draftTitle||'research-draft')+'.pdf');
+    }catch(e){setError('PDF export failed: '+errText(e));}
+    setBusy(false);
+  }
   function downloadBlob(blob,name){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
   function parseFormatBlueprint(){
     setFormatImportError('');
