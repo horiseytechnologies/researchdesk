@@ -1435,3 +1435,7 @@ input:focus,textarea:focus,select:focus{
 .dog-mail-reply button{width:100%}
 .dog-mail-incoming>.secondary{min-height:42px;margin-top:12px;padding:0 16px;border:1px solid #e5eaf3;border-radius:12px;background:white;color:#7184a2}
 @media(max-width:560px){.dog-mail-card{padding:21px 15px;border-radius:19px}.dog-mail-card h2{font-size:25px}.dog-mail-types{grid-template-columns:repeat(2,minmax(0,1fr))}.dog-mail-send{align-items:stretch;flex-direction:column}.dog-mail-send button{width:100%}}
+
+.dog-mail-public{min-height:100vh;display:grid;place-items:center;padding:22px;background:linear-gradient(145deg,#f2f5fb,#f9f4ed)}
+.dog-mail-public .dog-mail-card{width:min(100%,620px)}
+.dog-mail-public-note{margin:18px 0 0!important;font-size:11px!important;color:#9aa5b5!important}
