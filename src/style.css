@@ -1392,3 +1392,17 @@ input:focus,textarea:focus,select:focus{
 .dog-rank-list small{font-size:10px}
 .dog-rankings>.secondary{min-height:42px;padding:0 16px;border:1px solid #e5eaf3;border-radius:12px;background:white;color:#7184a2}
 @media(max-width:760px){.dog-mode-grid{gap:8px}.dog-mode-grid button{padding:11px;grid-template-columns:34px 1fr;gap:2px 8px}.dog-mode-grid button>span{width:34px;height:34px;font-size:18px}.dog-rankings{padding:20px 14px}}
+
+
+/* ResearchDog readability upgrade */
+.dog-play h2{font-size:clamp(25px,3vw,32px);line-height:1.4;max-width:850px;margin:8px 0 26px;color:#2f405a}
+.dog-answers{gap:12px}
+.dog-answers button{min-height:64px;padding:14px 18px;font-size:16px;line-height:1.45;border-radius:15px}
+.dog-answers button>span{width:34px;height:34px;font-size:13px}
+.dog-feedback p{font-size:14px;line-height:1.7}
+.dog-play-head{font-size:12px}
+@media(max-width:700px){
+  .dog-play h2{font-size:25px;line-height:1.45;margin:8px 0 22px}
+  .dog-answers button{min-height:62px;padding:13px 14px;font-size:16px}
+  .dog-feedback p{font-size:14px}
+}
