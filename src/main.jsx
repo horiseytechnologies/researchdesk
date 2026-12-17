@@ -55,7 +55,7 @@ function App(){
     const allowed=!error&&!!data; setIsAdmin(allowed); if(allowed) await loadAdminData();
   }
   async function loadAdminData(){
-    const [f,s]=await Promise.all([
+    const [f,s,u]=await Promise.all([
       supabase.from('academic_formats').select('*').order('created_at',{ascending:false}),
       supabase.from('newsletter_subscribers').select('id,user_id,email,status,consent_at,unsubscribed_at').order('created_at',{ascending:false}),
       supabase.functions.invoke('admin-users',{body:{}})
