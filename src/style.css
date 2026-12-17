@@ -179,3 +179,13 @@ input:focus,textarea:focus,select:focus{border-color:#986477;box-shadow:0 0 0 3p
 .document-page-sheet.active{outline:2px solid #a88450;outline-offset:2px}
 @media(max-width:900px){.document-workspace{grid-template-columns:105px minmax(0,1fr);gap:12px;padding:14px 10px;max-height:72vh}.document-page-navigator{max-height:calc(72vh - 28px)}.document-page-sheet{width:210mm;max-width:none}}
 @media(max-width:560px){.document-workspace{grid-template-columns:78px minmax(0,1fr);gap:8px;padding:10px 7px}.document-page-sheet{width:210mm}.page-thumbnail{padding:6px 5px}.page-thumbnail-label{font-size:8px}}
+
+/* Manuscript zoom controls and scalable page canvas */
+.zoom-controls{display:inline-flex;align-items:center;gap:4px;margin-left:auto;padding:3px 5px;background:#eeeae3;border:1px solid #e1d9d0;border-radius:7px}
+.document-toolbar .zoom-controls button{min-width:29px;padding:4px 7px;font-size:12px;font-weight:600}
+.document-toolbar .zoom-controls select{min-width:62px;padding:4px 5px;font-size:10px}
+.document-toolbar .zoom-controls button:last-child{font-size:9px;font-weight:500}
+.document-page-list{width:100%;transform-origin:top center}
+.document-page-sheet{width:210mm;max-width:none}
+@media(max-width:900px){.document-page-sheet{width:210mm;max-width:none}}
+@media(max-width:560px){.zoom-controls{margin-left:0}.document-toolbar{align-items:center}}
