@@ -620,3 +620,40 @@ input:focus,textarea:focus,select:focus{
 @media(prefers-reduced-transparency:reduce){
   .sidebar,.topbar,.panel,.project-card,.format-card,.editor-panel,.modal,.chat-main-panel,.chat-side-note,.chat-return-box{backdrop-filter:none;-webkit-backdrop-filter:none;background:#f7fbfe}
 }
+
+
+/* Block insertion belongs in the editor toolbar, never on the paper edge. */
+.rd-page-add-block,.rd-inline-inserter{display:none!important}
+.rd-toolbar-insert{position:relative;display:inline-flex;align-items:center}
+.document-toolbar .rd-toolbar-insert-trigger{
+  display:inline-flex;align-items:center;gap:6px;
+  color:#315f86;background:rgba(225,240,250,.9);
+  border:1px solid rgba(112,164,200,.42);
+  font-weight:600;padding:6px 11px;
+}
+.document-toolbar .rd-toolbar-insert-trigger:hover,
+.document-toolbar .rd-toolbar-insert-trigger[aria-expanded="true"]{
+  background:#d9edf9;border-color:#82b4d5;
+}
+.rd-toolbar-insert-menu{
+  position:absolute;left:0;top:calc(100% + 7px);z-index:30;
+  width:225px;max-height:min(70vh,420px);overflow:auto;
+  display:grid;gap:3px;padding:7px;
+  background:rgba(250,253,255,.97);
+  border:1px solid rgba(255,255,255,.95);
+  border-radius:11px;
+  box-shadow:0 16px 42px rgba(42,85,119,.2);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+}
+.rd-toolbar-insert-menu button{
+  display:flex;align-items:center;gap:10px;width:100%;
+  padding:10px;border:0;border-radius:7px;
+  background:transparent;color:#3f6684;text-align:left;
+  font-size:11px;cursor:pointer;
+}
+.rd-toolbar-insert-menu button:hover{background:#e8f3fa}
+.rd-toolbar-insert-menu button small{margin-left:auto;color:#829bad;font-size:9px}
+@media(max-width:560px){
+  .rd-toolbar-insert{position:static}
+  .rd-toolbar-insert-menu{left:12px;right:12px;width:auto}
+}
