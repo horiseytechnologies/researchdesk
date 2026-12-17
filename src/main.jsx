@@ -113,7 +113,7 @@ function App(){
     ]);
     if(s.error||a.error||v.error){setError(errText(s.error||a.error||v.error));return;}
     setSources(s.data||[]);setAssets(a.data||[]);setPhotoDrafts([{id:uid(),file:null,description:''}]);setVersions(v.data||[]);
-    if(v.data?.length){const html=v.data[0].content?.html||plainTextToHtml(v.data[0].plain_text||'');setDraft(v.data[0].plain_text||'');setDraftHtml(html);setPageContents(htmlToPages(html));setActivePageIndex(0);setDraftTitle(v.data[0].title||'Research draft');}
+    if(v.data?.length){const html=v.data[0].content?.html||plainTextToHtml(v.data[0].plain_text||'');const hydrated=await hydrateManuscriptHtml(html,a.data||[]);setDraft(v.data[0].plain_text||'');setDraftHtml(hydrated);setPageContents(htmlToPages(hydrated));setActivePageIndex(0);setDraftTitle(v.data[0].title||'Research draft');}
     else {const html='<p><br/></p>';setDraft('');setDraftHtml(html);setPageContents([html]);setActivePageIndex(0);setDraftTitle('Research draft');}
   }
   async function signIn(e){e.preventDefault();setAuthBusy(true);setError('');setNotice('');try{const r=authMode==='signup'?await supabase.auth.signUp({email:email.trim(),password,options:{data:{full_name:fullName},emailRedirectTo:window.location.origin}}):await supabase.auth.signInWithPassword({email:email.trim(),password});if(r.error)setError(errText(r.error));else if(authMode==='signup'&&!r.data.session)setNotice('Your account has been created. Check your inbox and spam folder for the confirmation email. The link should return you to ResearchDesk.');}catch(e){setError(errText(e));}finally{setAuthBusy(false);}}
@@ -124,9 +124,28 @@ function App(){
   async function updateProject(patch){const r=await supabase.from('academic_projects').update({...patch,updated_at:new Date().toISOString()}).eq('id',active.id).select().single();if(r.error)setError(errText(r.error));else{setActive(r.data);setProjects(ps=>ps.map(p=>p.id===r.data.id?r.data:p));}}
   async function addSource(e){e.preventDefault();if(!sourceUrl.trim())return;let u;try{u=new URL(sourceUrl.trim());if(!['http:','https:'].includes(u.protocol))throw new Error();}catch{setError('Enter a complete web address beginning with https://');return;}setBusy(true);const r=await supabase.from('research_sources').insert({project_id:active.id,user_id:session.user.id,url:u.href,title:sourceTitle.trim()||null,notes:sourceNotes.trim()||null,verification_status:'pending'}).select().single();if(r.error)setError(errText(r.error));else{setSources(s=>[r.data,...s]);setSourceUrl('');setSourceTitle('');setSourceNotes('');setNotice('Source saved. Check the article details before citing it.');}setBusy(false);}
   async function removeSource(id){const r=await supabase.from('research_sources').delete().eq('id',id);if(r.error)setError(errText(r.error));else setSources(s=>s.filter(x=>x.id!==id));}
+  async function savePhotoEntry(entry){
+    if(!active||!entry.file)return;
+    if(entry.file.size>50*1024*1024){setError('This photograph exceeds the 50 MB limit.');return;}
+    setBusy(true);
+    const safeName=entry.file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+    const path=session.user.id+'/'+active.id+'/'+uid()+'-'+safeName;
+    const uploaded=await supabase.storage.from(BUCKET).upload(path,entry.file,{contentType:entry.file.type,upsert:false});
+    if(uploaded.error){setError(errText(uploaded.error));setBusy(false);return;}
+    const description=entry.description.trim();
+    const saved=await supabase.from('project_assets').insert({project_id:active.id,user_id:session.user.id,asset_type:'photograph',file_name:entry.file.name,storage_path:path,mime_type:entry.file.type,file_size:entry.file.size,display_order:assets.filter(x=>x.asset_type==='photograph').length+1,caption:description||entry.file.name,description:description||null,extracted_text:description||null}).select().single();
+    if(saved.error){await supabase.storage.from(BUCKET).remove([path]);setError(errText(saved.error));}
+    else{setAssets(rows=>[...rows,saved.data]);setPhotoDrafts(rows=>rows.filter(x=>x.id!==entry.id));setNotice('Photograph saved to Visual Materials.');}
+    setBusy(false);
+  }
+  async function updatePhotoDescription(asset,value){
+    const textValue=value.trim();
+    const {data,error}=await supabase.from('project_assets').update({caption:textValue||asset.file_name,description:textValue||null,extracted_text:textValue||null}).eq('id',asset.id).select().single();
+    if(error)setError(errText(error));else setAssets(rows=>rows.map(x=>x.id===asset.id?data:x));
+  }
   async function deleteAsset(asset){const r=await supabase.storage.from(BUCKET).remove([asset.storage_path]);if(r.error){setError(errText(r.error));return;}const d=await supabase.from('project_assets').delete().eq('id',asset.id);if(d.error)setError(errText(d.error));else setAssets(a=>a.filter(x=>x.id!==asset.id));}
   async function reorderAssets(from,to){const photos=assets.filter(x=>x.asset_type==='photograph');if(to<0||to>=photos.length)return;const [m]=photos.splice(from,1);photos.splice(to,0,m);const ordered=photos.map((x,i)=>({...x,display_order:i+1}));setAssets(current=>[...current.filter(x=>x.asset_type!=='photograph'),...ordered]);await Promise.all(ordered.map(x=>supabase.from('project_assets').update({display_order:x.display_order}).eq('id',x.id)));}
-  async function saveDraft(){if(!active)return;setBusy(true);const next=(versions[0]?.version_number||0)+1;const r=await supabase.from('manuscript_versions').insert({project_id:active.id,user_id:session.user.id,title:draftTitle,plain_text:draft,content:{format_id:formatId||active.format_id||null,html:draftHtml},version_number:next,generation_status:'manual'}).select().single();if(r.error)setError(errText(r.error));else{setVersions(v=>[r.data,...v]);setNotice('Draft saved as version '+next+'.');await updateProject({status:'review'});}setBusy(false);}
+  async function saveDraft(){if(!active)return;setBusy(true);const next=(versions[0]?.version_number||0)+1;const cleanDoc=new DOMParser().parseFromString(draftHtml||'<p><br/></p>','text/html');cleanDoc.querySelectorAll('figure[data-asset-id] img').forEach(img=>img.removeAttribute('src'));const storedHtml=cleanDoc.body.innerHTML;const r=await supabase.from('manuscript_versions').insert({project_id:active.id,user_id:session.user.id,title:draftTitle,plain_text:draft,content:{format_id:formatId||active.format_id||null,html:storedHtml},version_number:next,generation_status:'manual'}).select().single();if(r.error)setError(errText(r.error));else{setVersions(v=>[r.data,...v]);setNotice('Draft saved as version '+next+'.');await updateProject({status:'review'});}setBusy(false);}
   function fitPageToWorkspace(){const workspace=workspaceRef.current;const navigator=workspace?.querySelector('.document-page-navigator');if(!workspace)return;const available=workspace.clientWidth-(navigator?.getBoundingClientRect().width||142)-90;setZoom(Math.max(30,Math.min(100,Math.floor(available/793.7*100))));}
   function buildOutline(){const title=active.title||'Research project';const topic=active.research_topic||title;const outline='TITLE\n'+title+'\n\nABSTRACT\n[Write a concise summary of the research problem, aim, method, key findings and conclusion.]\n\nCHAPTER ONE: INTRODUCTION\n1.1 Background to the Study\n[Introduce the topic and establish its context.]\n\n1.2 Statement of the Problem\n[Explain the specific problem the research addresses.]\n\n1.3 Aim and Objectives\n[Aim: '+topic+'.]\n[List specific, measurable objectives.]\n\n1.4 Research Questions\n[State questions aligned with the objectives.]\n\n1.5 Significance of the Study\n[Explain who benefits and how.]\n\n1.6 Scope of the Study\n[Define the subject, location, period and boundaries.]\n\nCHAPTER TWO: LITERATURE REVIEW\n2.1 Conceptual Review\n[Define key concepts using your saved sources.]\n\n2.2 Theoretical Framework\n[Explain relevant theories and why they apply.]\n\n2.3 Review of Related Studies\n[Compare methods, arguments, findings and gaps across sources.]\n\n2.4 Research Gap\n[Identify what existing literature has not adequately addressed.]\n\nCHAPTER THREE: METHODOLOGY\n[Describe research design, population/sample, instruments, procedure and analysis.]\n\nCHAPTER FOUR: PRESENTATION AND DISCUSSION\n[Present findings, figures and photographs in the order you arranged them. Interpret each item.]\n\nCHAPTER FIVE: SUMMARY, CONCLUSION AND RECOMMENDATIONS\n[Summarise findings, answer research questions and make evidence-based recommendations.]\n\nREFERENCES\n[Add only sources you have read and verified. Apply '+(active.referencing_style||'APA 7')+'.]';const html=plainTextToHtml(outline);setDraft(outline);setDraftHtml(html);setPageContents([html]);setActivePageIndex(0);setDraftTitle(title+' | Working outline');setSection('manuscript');setNotice('A research outline has been added. Replace the prompts with your own verified research.');}
   async function exportDocx(){const lines=draft.split('\n');const children=lines.map(line=>{const t=line.trim();if(!t)return new Paragraph({text:''});const heading=/^(CHAPTER|ABSTRACT|REFERENCES|[1-5]\.\d)/i.test(t);return new Paragraph({children:[new TextRun({text:line,bold:heading})],spacing:{after:160,line:480},...(heading?{heading:HeadingLevel.HEADING_2}:{})});});const doc=new Document({sections:[{properties:{page:{margin:{top:1440,right:1440,bottom:1440,left:1440}}},children:[new Paragraph({text:draftTitle,heading:HeadingLevel.TITLE,alignment:AlignmentType.CENTER}),...children]}]});const blob=await Packer.toBlob(doc);downloadBlob(blob,(draftTitle||'research-draft')+'.docx');}
@@ -198,6 +217,17 @@ function App(){
   }
   const visibleProjects=useMemo(()=>projects.filter(p=>(p.title+' '+(p.research_topic||'')).toLowerCase().includes(search.toLowerCase())),[projects,search]);
   const chosenFormat=formats.find(f=>f.id===(formatId||active?.format_id));
+  async function hydrateManuscriptHtml(html,library=assets){
+    const parser=new DOMParser();const doc=parser.parseFromString(html||'<p><br/></p>','text/html');
+    const figures=[...doc.querySelectorAll('figure[data-asset-id]')];
+    await Promise.all(figures.map(async figure=>{
+      const asset=library.find(item=>item.id===figure.getAttribute('data-asset-id'));
+      if(!asset)return;
+      const signed=await supabase.storage.from(BUCKET).createSignedUrl(asset.storage_path,3600);
+      if(!signed.error){const img=figure.querySelector('img');if(img)img.src=signed.data.signedUrl;figure.setAttribute('data-storage-path',asset.storage_path);}
+    }));
+    return doc.body.innerHTML;
+  }
   function rememberEditorSelection(){const selection=window.getSelection();if(selection?.rangeCount&&editorRef.current?.contains(selection.anchorNode))savedSelectionRef.current=selection.getRangeAt(0).cloneRange();}
   async function insertLibraryImage(asset){
     setImageBusy(true);
@@ -208,8 +238,8 @@ function App(){
     editor.focus();
     const selection=window.getSelection();
     if(savedSelectionRef.current){selection.removeAllRanges();selection.addRange(savedSelectionRef.current);}
-    const figure=document.createElement('figure');figure.className='rd-image-block';figure.setAttribute('data-asset-id',asset.id);figure.setAttribute('data-storage-path',asset.storage_path);figure.setAttribute('contenteditable','false');
-    const img=document.createElement('img');img.src=signed.data.signedUrl;img.alt=asset.caption||asset.description||asset.file_name;img.style.width='70%';img.style.height='auto';img.style.maxWidth='100%';img.style.display='block';img.style.margin='0 auto';
+    const figure=document.createElement('figure');figure.className='rd-image-block';figure.setAttribute('data-asset-id',asset.id);figure.setAttribute('data-storage-path',asset.storage_path);figure.setAttribute('contenteditable','true');figure.setAttribute('draggable','true');
+    const img=document.createElement('img');img.src=signed.data.signedUrl;img.alt=asset.caption||asset.description||asset.file_name;img.style.width='70%';img.style.height='auto';img.style.maxWidth='100%';img.style.display='block';img.style.margin='0 auto';img.contentEditable='false';img.draggable=true;
     const caption=document.createElement('figcaption');caption.textContent=asset.caption||asset.description||asset.extracted_text||asset.file_name;caption.contentEditable='true';caption.setAttribute('data-caption','true');
     figure.append(img,caption);
     const range=savedSelectionRef.current||document.createRange();
