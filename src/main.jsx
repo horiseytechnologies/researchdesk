@@ -69,7 +69,15 @@ function App(){
   async function saveNewsletterPreference(){
     setNewsletterBusy(true);
     const nextStatus=newsletterOptIn?'unsubscribed':'subscribed';
-    const {error}=await supabase.from('newsletter_subscribers').upsert({user_id:session.user.id,email:session.user.email,status:nextStatus,consent_source:'ResearchDesk account preference',unsubscribed_at:nextStatus==='unsubscribed'?new Date().toISOString():null},{onConflict:'user_id'});
+    const lookup=await supabase.from('newsletter_subscribers').select('id,consent_at').eq('user_id',session.user.id).maybeSingle();
+    let error=lookup.error;
+    if(!error&&lookup.data){
+      const update=await supabase.from('newsletter_subscribers').update({status:nextStatus,consent_at:nextStatus==='subscribed'?new Date().toISOString():lookup.data.consent_at,unsubscribed_at:nextStatus==='unsubscribed'?new Date().toISOString():null}).eq('id',lookup.data.id);
+      error=update.error;
+    }else if(!error&&nextStatus==='subscribed'){
+      const insert=await supabase.from('newsletter_subscribers').insert({user_id:session.user.id,email:session.user.email,status:'subscribed',consent_source:'ResearchDesk account preference'});
+      error=insert.error;
+    }
     if(error)setError(errText(error));else{setNewsletterOptIn(nextStatus==='subscribed');setNotice(nextStatus==='subscribed'?'You are subscribed to ResearchDesk updates.':'You have been unsubscribed.');if(isAdmin)await loadAdminData();}
     setNewsletterBusy(false);
   }
