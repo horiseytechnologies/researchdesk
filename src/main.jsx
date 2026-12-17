@@ -290,7 +290,16 @@ function App(){
     }));
     return doc.body.innerHTML;
   }
-  function rememberEditorSelection(){const selection=window.getSelection();if(selection?.rangeCount&&editorRef.current?.contains(selection.anchorNode)){savedSelectionRef.current=selection.getRangeAt(0).cloneRange();const rect=selection.getRangeAt(0).getBoundingClientRect();setInlineInserter({left:Math.max(12,Math.min(window.innerWidth-48,rect.left-34)),top:Math.max(12,Math.min(window.innerHeight-48,rect.top+window.scrollY-10))});}}
+  function rememberEditorSelection(){
+    const selection=window.getSelection();
+    if(!selection?.rangeCount)return;
+    const index=pageRefs.current.findIndex(el=>el?.contains(selection.anchorNode));
+    if(index<0)return;
+    editorRef.current=pageRefs.current[index];setActivePageIndex(index);
+    savedSelectionRef.current=selection.getRangeAt(0).cloneRange();
+    const rect=selection.getRangeAt(0).getBoundingClientRect();
+    setInlineInserter({left:Math.max(12,Math.min(window.innerWidth-48,rect.left-34)),top:Math.max(12,Math.min(window.innerHeight-48,rect.top-10))});
+  }
   async function insertLibraryImage(asset){
     setImageBusy(true);
     const signed=await supabase.storage.from(BUCKET).createSignedUrl(asset.storage_path,31536000);
