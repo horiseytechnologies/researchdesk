@@ -498,7 +498,7 @@ function App(){
      {versions.length>0&&<div className="versions"><h3>Saved versions</h3>{versions.map(v=><button className="version-row" onClick={()=>{const html=v.content?.html||plainTextToHtml(v.plain_text||'');setDraft(v.plain_text||'');setDraftHtml(html);setPageContents(htmlToPages(html));setActivePageIndex(0);setDraftTitle(v.title);}}><span>Version {v.version_number}</span><strong>{v.title}</strong><small>{dateLabel(v.created_at)}</small></button>)}</div>}</>}
   </>}
   </div></main>
-  {section!=='game'&&<button type="button" className="researchdog-float" onClick={()=>startResearchDog('solo')} aria-label="Open ResearchDog"><span className="researchdog-float-icon">🐶</span><span>ResearchDog</span><b>PLAY</b></button>}
+  {section!=='game'&&<button type="button" className="researchdog-float" onClick={()=>{setDogResult(null);setGameStartedAt(0);setGameIndex(0);setGameChoice(null);setGameScore(0);setGameAnswered(0);setDogHomeView('home');setActive({id:null,title:'ResearchDog'});setSection('game');setMobileMenuOpen(false);}} aria-label="Open ResearchDog"><span className="researchdog-float-icon">🐶</span><span>ResearchDog</span><b>PLAY</b></button>}
   <nav className="mobile-app-nav" aria-label="Mobile navigation">
     <button type="button" className={!active?'active':''} onClick={()=>{setActive(null);setSection('overview');setMobileMenuOpen(false);}}><span>⌂</span><small>Home</small></button>
     <button type="button" onClick={()=>{if(active?.id){setSection('sources')}else if(projects[0]){setActive(projects[0]);setSection('sources')}else{setShowCreate(true)}}}><span>↗</span><small>Links</small></button>
