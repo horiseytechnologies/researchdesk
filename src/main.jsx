@@ -131,74 +131,47 @@ const ins=await supabase.from('project_assets').insert({project_id:active.id,use
   function parseFormatBlueprint(){
     setFormatImportError('');
     try{
-      const cleaned=formatBlueprintText.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');
+      const cleaned=formatBlueprintText.trim().replace(/^\x60{3}(?:json)?\s*/i,'').replace(/\s*\x60{3}$/,'');
       const first=cleaned.indexOf('{'),last=cleaned.lastIndexOf('}');
-      if(first<0||last<first)throw new Error('Paste the complete JSON response from GPT, including its opening and closing braces.');
-      const raw=JSON.parse(cleaned.slice(first,last+1));
-      const identity=raw.format_identity;
-      if(!identity||typeof identity!=='object')throw new Error('The Format Identity section is missing. Ask GPT to use the ResearchDesk six-section blueprint.');
-      const required=['format_title','institution','faculty','department','academic_level','document_type'];
-      required.forEach(k=>{if(identity[k]===undefined)identity[k]='Not stated in the source';});
-      const list=(v)=>Array.isArray(v)?v.map(x=>String(x)):['Not stated in the source'];
-      if(!Array.isArray(raw.title_page)||!Array.isArray(raw.preliminary_pages)||!Array.isArray(raw.chapters)||!raw.document_settings||!raw.visual_materials)throw new Error('The response must contain all six blueprint sections: format_identity, title_page, preliminary_pages, chapters, document_settings and visual_materials. Ask GPT to regenerate the complete blueprint.');
-      const chapters=raw.chapters.map(ch=>({title:String(ch.title||'Not stated in the source'),subheadings:list(ch.subheadings)}));
+      if(first<0||last<first)throw new Error('Paste ChatGPT’s response containing the JSON blueprint.');
+      const raw=JSON.parse(cleaned.slice(first,last+1)),identity=raw.format_identity;
+      if(!identity||typeof identity!=='object')throw new Error('The Format Identity section is missing.');
+      const val=v=>v===undefined||v===null||v===''?'Not specified':String(v);
+      const list=v=>Array.isArray(v)?v.map(String).filter(Boolean):[];
+      if(!Array.isArray(raw.preliminary_pages)||!Array.isArray(raw.chapters)||!raw.document_settings||!raw.visual_materials)throw new Error('The blueprint is missing one or more required sections.');
       const data={
-        format_identity:identity,
-        title_page:list(raw.title_page),
+        format_identity:Object.fromEntries(['format_title','institution','faculty','department','academic_level','document_type'].map(k=>[k,val(identity[k])])),
         preliminary_pages:list(raw.preliminary_pages),
-        chapters,
-        document_settings:{
-          font:String(raw.document_settings.font??'Not stated in the source'),
-          font_size:String(raw.document_settings.font_size??'Not stated in the source'),
-          line_spacing:String(raw.document_settings.line_spacing??'Not stated in the source'),
-          margins:String(raw.document_settings.margins??'Not stated in the source'),
-          citation_style:String(raw.document_settings.citation_style??'Not stated in the source')
-        },
-        visual_materials:{
-          figure_numbering:String(raw.visual_materials.figure_numbering??'Not stated in the source'),
-          figure_caption_position:String(raw.visual_materials.figure_caption_position??'Not stated in the source'),
-          table_numbering:String(raw.visual_materials.table_numbering??'Not stated in the source')
-        },
-        additional_requirements:Array.isArray(raw.additional_requirements)?raw.additional_requirements.map(String):[],
-        items_to_confirm:Array.isArray(raw.items_to_confirm)?raw.items_to_confirm.map(String):[]
+        chapters:raw.chapters.map((c,i)=>({title:val(c?.title||'Chapter '+(i+1))})),
+        document_settings:Object.fromEntries(['font','font_size','line_spacing','margins','citation_style','paragraph_alignment','paragraph_indentation','page_numbering','heading_formatting','page_orientation','paper_size','chapter_numbering','subheading_numbering'].map(k=>[k,val(raw.document_settings[k])])),
+        visual_materials:Object.fromEntries(['figure_numbering','figure_caption_position','table_numbering','table_caption_position','image_placement','source_attribution'].map(k=>[k,val(raw.visual_materials[k])])),
+        additional_requirements:list(raw.additional_requirements),items_to_confirm:list(raw.items_to_confirm)
       };
-      setFormatBlueprint(data);
-      setFormatTitle(identity.format_title==='Not stated in the source'?'':identity.format_title);
-      setFormatInstitution(identity.institution==='Not stated in the source'?'':identity.institution);
-      setFormatDescription(identity.document_type==='Not stated in the source'?'Academic format':identity.document_type);
-      setFormatWizardStep(3);
-    }catch(e){setFormatImportError(e.message||'This blueprint could not be read. Check the GPT response and try again.');}
+      setFormatBlueprint(data);setFormatTitle(data.format_identity.format_title==='Not specified'?'':data.format_identity.format_title);
+      setFormatInstitution(data.format_identity.institution==='Not specified'?'':data.format_identity.institution);
+      setFormatDescription(data.format_identity.document_type==='Not specified'?'Academic format':data.format_identity.document_type);setFormatWizardStep(3);
+    }catch(e){setFormatImportError(e.message||'This blueprint could not be read. Check the response and try again.');}
   }
   async function copyFormatPrompt(){
     const prompt=[
-      'You are extracting a REUSABLE ACADEMIC FORMAT TEMPLATE, not reproducing a completed student assignment. Read the school assignment, lecturer brief or departmental handbook supplied with this prompt.',
-      'Separate permanent formatting requirements from temporary content belonging to the particular student or research project. The output must be reusable by a different student working on a different topic. Never copy a real student name, matriculation number, personal address, signature, supervisor name, submission date, research/project title, research findings, or other one-off content into the template.',
-      'Return ONLY valid JSON, without markdown fences or explanatory text, using this exact six-section structure:',
-      '{',
-      '  "format_identity":{"format_title":"...","institution":"...","faculty":"...","department":"...","academic_level":"...","document_type":"..."},',
-      '  "title_page":["Project title","Student full name"],',
-      '  "preliminary_pages":["Title page","Certification"],',
-      '  "chapters":[{"title":"Chapter One: ...","subheadings":["1.1 ...","1.2 ..."]}],',
-      '  "document_settings":{"font":"...","font_size":"...","line_spacing":"...","margins":"...","citation_style":"..."},',
-      '  "visual_materials":{"figure_numbering":"...","figure_caption_position":"...","table_numbering":"..."},',
-      '  "additional_requirements":["..."],',
-      '  "items_to_confirm":["..."]',
-      '}',
-      'IMPORTANT RULES:',
-      'For title-page content, output FIELD LABELS or PLACEHOLDERS only, such as "Project title", "Student full name", "Matriculation number", "Supervisor name" and "Submission date", but only when the source requires those fields. Never output the actual value printed beside a field. If the source uses a filled-in example, convert it into a generic placeholder.',
-      'For format_identity.format_title, create a neutral reusable name describing the document type, academic level, department or institution. Do NOT use the sample research topic as the format title. Do not treat a student project title as the name of the format.',
-      '- Include preliminary pages in the exact order stated by the source.',
-      'Keep generic structural chapter headings and subheadings that apply to future students. If a heading contains a one-off research topic, personal name, case study or project-specific subject, replace that content with a clear placeholder while preserving any reusable heading structure. Put uncertain or conflicting requirements in items_to_confirm.',,
-      '- If the source does not state a setting, use "Not stated in the source".',
-      '- Record ambiguities, contradictions or unreadable details under items_to_confirm.',
-      '- Do not summarise away specific instructions. Do not create a citation style, margins, font, chapter, heading or visual rule that is not present.',
-      '- A sample document may contain filled-in information. Treat that information as an example of how a field was completed, not as a rule or default for future users.',
-      '- Keep reusable institutional, faculty, department and academic-level information where it is explicitly stated. Do not copy the individual student identity or the individual research topic.',
-      '- Keep all six required sections in the JSON even when some values are not stated.',
-      'Now analyse the school document supplied with this prompt and return the JSON.'
+      'You are ResearchDesk’s academic-format extraction assistant. Analyse the complete school document attached or pasted with this prompt. It may be an assignment brief, lecturer instruction, departmental handbook, institutional guideline, or completed sample document.',
+      'Extract a REUSABLE set of academic and document-formatting rules. Do not write the student’s assignment. Do not copy personal details, project-specific research content, findings, or topic-specific subheadings into the reusable format.',
+      'Return one valid JSON object using exactly these sections and keys. Do not add title_page, explanatory prose, examples, markdown, comments, or unsupported keys:',
+      '{"format_identity":{"format_title":"","institution":"","faculty":"","department":"","academic_level":"","document_type":""},"preliminary_pages":[],"chapters":[{"title":"Chapter One: [generic institutional chapter title]"}],"document_settings":{"font":"","font_size":"","line_spacing":"","margins":"","citation_style":"","paragraph_alignment":"","paragraph_indentation":"","page_numbering":"","heading_formatting":"","page_orientation":"","paper_size":"","chapter_numbering":"","subheading_numbering":""},"visual_materials":{"figure_numbering":"","figure_caption_position":"","table_numbering":"","table_caption_position":"","image_placement":"","source_attribution":""},"additional_requirements":[],"items_to_confirm":[]}',
+      'FORMAT IDENTITY: Extract institution, faculty, department, academic level and document type when supported. Give the format a neutral reusable title, never an individual research topic.',
+      'PRELIMINARY PAGES: Extract only pages actually required and preserve their exact order. Do not insert customary pages without evidence.',
+      'CHAPTER STRUCTURE: Extract the number of chapters and generic institutional chapter titles only where supported. If the source is a completed project, distinguish reusable chapter labels from topic-specific wording. Do not extract its actual subheading titles. ResearchDesk’s writing builder will generate unique subheadings from each student’s brief, research links and photographs.',
+      'NUMBERING: Extract actual chapter and subheading numbering patterns, including decimal hierarchy such as 1.1, 1.1.1 and 1.2. Put these in chapter_numbering and subheading_numbering. Do not invent a convention.',
+      'DOCUMENT SETTINGS: Inspect written instructions AND the visual appearance of the document. Extract font family, body and heading font sizes, line spacing, margins, alignment, indentation, page numbering, heading hierarchy and formatting, orientation, paper size and citation style. Use document metadata and visual evidence where available. Do not mark a setting unspecified merely because it is not written in prose. Label visual inference as observed or estimated, not an explicit rule. If exact measurement is impossible, give the closest reliable observation and state its limitation.',
+      'VISUAL MATERIALS: Inspect actual figures, photographs, diagrams and tables. Extract numbering patterns, caption positions, placement rules and source attribution conventions.',
+      'ADDITIONAL REQUIREMENTS: Include other academic or submission rules present in the source and not already captured.',
+      'ITEMS TO CONFIRM: Record illegible, ambiguous, conflicting or uncertain details. Do not guess.',
+      'REUSABILITY: Never include a real student name, matriculation number, address, signature, supervisor name, submission date, research title, findings or topic-specific subheading as a fixed template value. Do not include title-page personal-data fields; ResearchDesk handles student and project identity separately.',
+      'STRICT OUTPUT: Return valid JSON only. Use empty arrays when no list items are supported. Use “Not specified” for scalar values that cannot be established. No markdown fences, commentary or additional keys.',
+      'Now inspect the supplied document, including its visual layout and document properties where available, and return the JSON object.'
     ].join('\n');
     setFormatPromptText(prompt);
-    try{await navigator.clipboard.writeText(prompt);setNotice('ResearchDesk prompt copied. Open ChatGPT, paste it with your school document, then bring the JSON response back here.');}
+    try{await navigator.clipboard.writeText(prompt);setNotice('ResearchDesk prompt copied. Paste it into ChatGPT with your school document.');}
     catch{setFormatImportError('Clipboard access was blocked. You can select and copy the prompt from the prompt panel.');setFormatPromptText(prompt);}
   }
   async function saveFormat(e){
@@ -289,13 +262,12 @@ const ins=await supabase.from('project_assets').insert({project_id:active.id,use
       <label>Display name in your library<input required value={formatTitle} onChange={e=>setFormatTitle(e.target.value)}/></label>
       <label>Description<input value={formatDescription} onChange={e=>setFormatDescription(e.target.value)}/></label>
     </div>
-    <div className="format-preview-group"><b>B. Title page</b><p className="muted">These must be reusable field labels, not a real student’s name, matriculation number or project title. For example: [Student full name], [Matriculation number], [Project title].</p><label>Required title-page fields, one per line<textarea rows={4} value={formatBlueprint.title_page.join('\n')} onChange={e=>setFormatBlueprint(p=>({...p,title_page:e.target.value.split('\n')}))}/></label></div>
-    <div className="format-preview-group"><b>C. Preliminary pages</b><label>Pages in the required order, one per line<textarea rows={4} value={formatBlueprint.preliminary_pages.join('\n')} onChange={e=>setFormatBlueprint(p=>({...p,preliminary_pages:e.target.value.split('\n')}))}/></label></div>
-    <div className="format-preview-group"><b>D. Chapter structure</b>{formatBlueprint.chapters.map((chapter,index)=><div className="format-edit-group"><label>Chapter title<input value={chapter.title} onChange={e=>setFormatBlueprint(p=>({...p,chapters:p.chapters.map((x,i)=>i===index?{...x,title:e.target.value}:x)}))}/></label><label>Subheadings, one per line<textarea rows={Math.max(3,Math.min(9,chapter.subheadings.length))} value={chapter.subheadings.join('\n')} onChange={e=>setFormatBlueprint(p=>({...p,chapters:p.chapters.map((x,i)=>i===index?{...x,subheadings:e.target.value.split('\n')}:x)}))}/></label><button type="button" className="text-button" onClick={()=>setFormatBlueprint(p=>({...p,chapters:p.chapters.filter((_,i)=>i!==index)}))}>Remove chapter</button></div>)}<button type="button" className="secondary small-button" onClick={()=>setFormatBlueprint(p=>({...p,chapters:[...p.chapters,{title:'New chapter',subheadings:[]}]}))}>＋ Add chapter</button></div>
-    <div className="format-preview-group"><b>E. Document settings</b>{Object.entries(formatBlueprint.document_settings).map(([key,value])=><label>{key.replaceAll('_',' ')}<input value={value} onChange={e=>setFormatBlueprint(p=>({...p,document_settings:{...p.document_settings,[key]:e.target.value}}))}/></label>)}</div>
-    <div className="format-preview-group"><b>F. Visual materials</b>{Object.entries(formatBlueprint.visual_materials).map(([key,value])=><label>{key.replaceAll('_',' ')}<input value={value} onChange={e=>setFormatBlueprint(p=>({...p,visual_materials:{...p.visual_materials,[key]:e.target.value}}))}/></label>)}</div>
-    <div className="format-preview-group"><b>Additional requirements</b><label>Other rules, one per line<textarea rows={3} value={formatBlueprint.additional_requirements.join('\n')} onChange={e=>setFormatBlueprint(p=>({...p,additional_requirements:e.target.value.split('\n')}))}/></label></div>
-    <div className="format-preview-group"><b>Items to confirm</b><label>Unclear or missing details, one per line<textarea rows={3} value={formatBlueprint.items_to_confirm.join('\n')} onChange={e=>setFormatBlueprint(p=>({...p,items_to_confirm:e.target.value.split('\n')}))}/></label></div>
+    <div className="format-preview-group"><b>B. Preliminary pages</b><label>Pages in the required order, one per line<textarea rows={4} value={formatBlueprint.preliminary_pages.join('\n')} onChange={e=>setFormatBlueprint(p=>({...p,preliminary_pages:e.target.value.split('\n')}))}/></label></div>
+    <div className="format-preview-group"><b>C. Chapter structure</b><p className="muted">Chapter titles are retained only where they represent reusable institutional structure. The writing builder will create the student’s actual subheadings from their assignment brief and research materials.</p>{formatBlueprint.chapters.map((chapter,index)=><div className="format-edit-group"><label>Chapter {index+1} title<input value={chapter.title} onChange={e=>setFormatBlueprint(p=>({...p,chapters:p.chapters.map((x,i)=>i===index?{...x,title:e.target.value}:x)}))}/></label><button type="button" className="text-button" onClick={()=>setFormatBlueprint(p=>({...p,chapters:p.chapters.filter((_,i)=>i!==index)}))}>Remove chapter</button></div>)}<button type="button" className="secondary small-button" onClick={()=>setFormatBlueprint(p=>({...p,chapters:[...p.chapters,{title:'Chapter '+(p.chapters.length+1)}]}))}>＋ Add chapter</button></div>
+    <div className="format-preview-group"><b>D. Document settings</b>{Object.entries(formatBlueprint.document_settings).map(([key,value])=><label>{key.replaceAll('_',' ')}<input value={value} onChange={e=>setFormatBlueprint(p=>({...p,document_settings:{...p.document_settings,[key]:e.target.value}}))}/></label>)}</div>
+    <div className="format-preview-group"><b>E. Visual materials</b>{Object.entries(formatBlueprint.visual_materials).map(([key,value])=><label>{key.replaceAll('_',' ')}<input value={value} onChange={e=>setFormatBlueprint(p=>({...p,visual_materials:{...p.visual_materials,[key]:e.target.value}}))}/></label>)}</div>
+    <div className="format-preview-group"><b>F. Additional requirements</b><label>Other rules, one per line<textarea rows={3} value={formatBlueprint.additional_requirements.join('\n')} onChange={e=>setFormatBlueprint(p=>({...p,additional_requirements:e.target.value.split('\n')}))}/></label></div>
+    <div className="format-preview-group"><b>Extraction notes</b><label>Unclear or missing details, one per line<textarea rows={3} value={formatBlueprint.items_to_confirm.join('\n')} onChange={e=>setFormatBlueprint(p=>({...p,items_to_confirm:e.target.value.split('\n')}))}/></label></div>
   </div><div className="format-builder-actions"><button type="button" className="secondary" onClick={()=>setFormatWizardStep(2)}>Back to Format Prompter</button><button className="primary">Save my format</button></div><p className="format-unverified-note">This format is saved privately to your account as unverified. It will not appear as an official shared format until an administrator checks and publishes it.</p></form>}</section></div>}
   {(notice||error)&&<div className={'toast '+(error?'toast-error':'')}>{error||notice}<button onClick={()=>{setNotice('');setError('')}}>×</button></div>}
   </div>;
