@@ -1514,3 +1514,63 @@ body{background:#101722;color:#eef2f7}.sidebar{background:#0b121d;border-color:#
 /* Preserve document pages and exported manuscript paper as white working surfaces. */
 .document-page-sheet,.document-page-content{color:#282b28!important;color-scheme:light}.document-page-sheet{background:#fff!important}.document-page-content{background:transparent!important}.manuscript-editor{background:#fffefa!important;color:#282b28!important}
 @media(max-width:760px){.sidebar{background:#0b121d;border-color:#293548}.mobile-brand{color:#eef2f7}}
+
+
+/* ResearchDog pastel mobile-app redesign */
+.dog-standalone{position:relative;isolation:isolate;min-height:100vh;overflow:hidden;padding:0 22px 28px;background:radial-gradient(circle at 50% 30%,#fff 0,#f8efff 46%,#ead8ff 100%);color:#302e60}
+.dog-standalone-header{position:relative;z-index:2;width:min(100%,1050px);min-height:70px;margin:0 auto 22px;border:0}
+.dog-brand{color:#302e60;font-size:17px}.dog-brand span{background:#fff0d5;box-shadow:0 5px 16px #7d64bc18}
+.dog-header-actions{display:flex;align-items:center;gap:9px}.dog-standalone-header .dog-xp{background:#fff;color:#6650c8;border:1px solid #eee8fb}.dog-share-top{background:#fff;border-color:#e8e0f5;color:#6650c8}
+.dog-standalone-main{position:relative;z-index:1;width:min(100%,930px);max-width:930px;padding:0 0 12px}
+.dog-decoration{position:fixed;z-index:-1;color:#9b78eb;font-size:70px;line-height:1;opacity:.7;pointer-events:none}.dog-decoration-one{top:10%;left:7%;transform:rotate(-25deg)}.dog-decoration-two{bottom:18%;left:9%;color:#ff9c9e;transform:rotate(12deg)}.dog-decoration-three{right:8%;bottom:12%;transform:rotate(18deg)}
+.dog-app-layout{display:grid;grid-template-columns:minmax(360px,435px) minmax(360px,435px);justify-content:center;align-items:center;gap:38px}
+.dog-dashboard-screen,.dog-challenge-screen{position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.95);border-radius:34px;background:rgba(255,255,255,.91);box-shadow:0 24px 65px rgba(112,78,176,.2);backdrop-filter:blur(16px)}
+.dog-dashboard-screen{padding:24px 22px 70px;min-height:790px}
+.dog-app-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.dog-app-menu{color:#c2bfdc;font-size:25px;line-height:1}
+.dog-profile-pup{position:relative;display:grid;place-items:center;width:66px;height:66px;border-radius:50%;background:#fff0d5;font-size:36px}.dog-profile-pup i{position:absolute;right:5px;top:5px;width:11px;height:11px;border:2px solid white;border-radius:50%;background:#61d28a}
+.dog-greeting span{font-size:15px;font-weight:700;color:#9293b5}.dog-greeting h1{margin:2px 0 17px;color:#302e60;font-size:31px;letter-spacing:-1.3px}
+.dog-topic-tabs{display:flex;gap:8px;overflow:hidden;margin:0 0 18px}.dog-topic-tabs button{flex:1;min-width:0;padding:10px 8px;border:1px solid #f0edf8;border-radius:24px;background:#fff;color:#37345f;font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 3px 9px #51428b0b}.dog-topic-tabs button.active{background:#9270fa;border-color:#9270fa;color:white}
+.dog-daily-hero{position:relative;display:flex;min-height:178px;overflow:hidden;padding:21px 17px;border-radius:21px;background:linear-gradient(120deg,#f2e7ff,#e4d2ff)}
+.dog-daily-copy{position:relative;z-index:1}.dog-daily-copy>span{color:#6750bc;font-size:12px;font-weight:800}.dog-daily-copy h2{margin:13px 0 4px;color:#302e60;font-size:20px;letter-spacing:-.6px}.dog-daily-copy p{margin:0 0 12px;color:#67628e;font-size:13px}.dog-daily-copy button{min-height:38px;padding:0 17px;border:0;border-radius:24px;background:#8060e8;color:white;font-size:12px;font-weight:800}.dog-daily-copy button b{margin-left:8px;font-size:19px;vertical-align:-1px}
+.dog-hero-pup{position:absolute;right:4px;bottom:-18px;width:145px;height:150px;display:grid;place-items:center;font-size:112px;filter:drop-shadow(0 8px 6px #6550a326)}.dog-hero-pup span,.dog-hero-pup i{position:absolute;top:3px;color:#8967e7;font-size:37px;font-style:normal;font-weight:900}.dog-hero-pup span{left:8px}.dog-hero-pup i{right:9px}
+.dog-section-heading{display:flex;justify-content:space-between;align-items:center;margin:25px 2px 13px}.dog-section-heading h2{margin:0;color:#302e60;font-size:18px;letter-spacing:-.5px}.dog-section-heading button{border:0;background:none;color:#8060e8;font-size:12px;font-weight:800}
+.dog-feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.dog-feature-card{min-height:119px;display:grid;grid-template-columns:1fr;justify-items:start;align-content:center;gap:3px;padding:13px 15px;border:0;border-radius:19px;text-align:left;color:#302e60;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
+.dog-feature-card:hover{transform:translateY(-3px);box-shadow:0 9px 22px #574b8b16}.dog-feature-card>span{font-size:37px;line-height:1.15;margin-bottom:4px}.dog-feature-card strong{font-size:14px}.dog-feature-card small{font-size:11px;color:#625f86}
+.dog-feature-play{background:#ffe0e6}.dog-feature-fight{background:#dff3e9}.dog-feature-daily{background:#ffedcf}.dog-feature-rank{background:#dff3f7}
+.dog-mail-feature{width:100%;display:flex;align-items:center;gap:13px;margin-top:11px;padding:12px 16px;border:0;border-radius:18px;background:#e8dcff;color:#302e60;text-align:left}.dog-mail-feature>span:first-child{display:grid;place-items:center;width:54px;height:48px;border-radius:13px;background:#fff;font-size:28px}.dog-mail-feature>span:nth-child(2){display:grid;gap:3px;flex:1}.dog-mail-feature strong{font-size:14px}.dog-mail-feature small{font-size:11px;color:#69638d}.dog-mail-feature>b{font-size:25px;font-weight:400}
+.dog-dashboard-note{margin:15px auto 0;max-width:310px;text-align:center;color:#77769e;font-size:11px;line-height:1.5}
+.dog-bottom-nav{position:absolute;right:0;bottom:0;left:0;display:flex;justify-content:space-around;align-items:center;height:67px;padding:0 13px;border-top:1px solid #f1edf9;border-radius:0 0 34px 34px;background:rgba(255,255,255,.95);box-shadow:0 -8px 25px #6956a20b}.dog-bottom-nav button{width:42px;height:42px;border:0;border-radius:13px;background:none;color:#9a9cbd;font-size:25px}.dog-bottom-nav button.active{color:#8e6cf2;background:#f2edff}
+.dog-challenge-screen{min-height:720px;padding:25px 24px 26px}.dog-challenge-top{display:flex;justify-content:space-between;margin-bottom:18px}.dog-challenge-top button{width:42px;height:42px;border:1px solid #f0edf8;border-radius:50%;background:#fff;color:#39345f;font-size:21px;box-shadow:0 3px 10px #51428b0b}.dog-challenge-tag{display:inline-block;padding:8px 15px;border-radius:20px;background:#eee2ff;color:#654bd0;font-size:12px;font-weight:800}.dog-challenge-screen>h2{margin:12px 0 7px;color:#302e60;font-size:27px;letter-spacing:-1px}.dog-challenge-xp{color:#7656e3;font-size:17px;font-weight:800}.dog-challenge-progress{display:flex;align-items:center;gap:12px;margin:18px 0 20px}.dog-challenge-progress>span{height:11px;flex:1;overflow:hidden;border-radius:20px;background:#f0edf8}.dog-challenge-progress i{display:block;width:31%;height:100%;border-radius:20px;background:#8866ed}.dog-challenge-progress>b{color:#747294;font-size:14px}
+.dog-challenge-art{position:relative;display:flex;align-items:flex-end;justify-content:center;height:225px;overflow:hidden;border-radius:22px;background:linear-gradient(145deg,#ffc5dc,#ffb4ce 58%,#b18aff 58%,#a47cf4);}.dog-thinking-pup{position:absolute;left:15px;bottom:0;font-size:126px;filter:drop-shadow(0 8px 5px #5d3f8c35)}.dog-thought{position:absolute;top:8px;right:36px;display:grid;place-items:center;width:94px;height:82px;border-radius:48%;background:#fff;color:#8a67ed;font-size:51px;font-weight:900;box-shadow:0 7px 20px #8e579d22}.dog-thought:after{content:"";position:absolute;bottom:-13px;left:14px;width:20px;height:20px;border-radius:50%;background:#fff}.dog-number-row{position:relative;z-index:1;display:flex;gap:6px;margin:0 12px 20px auto}.dog-number-row b{display:grid;place-items:center;width:43px;height:52px;border-radius:9px;background:#fff;color:#35315e;font-size:26px;box-shadow:0 4px 8px #523e7c26}.dog-number-row b:last-child{background:#8060e8;color:white}
+.dog-challenge-screen>h3{max-width:310px;margin:23px auto 8px;color:#302e60;text-align:center;font-size:20px;line-height:1.35}.dog-challenge-description{max-width:310px;margin:0 auto;color:#8584a3;text-align:center;font-size:13px;line-height:1.6}.dog-challenge-start{width:100%;min-height:58px;display:flex;justify-content:center;align-items:center;gap:17px;margin-top:24px;border:0;border-radius:22px;background:linear-gradient(110deg,#8160e9,#8b63e5);color:white;font-size:15px;font-weight:800;box-shadow:0 10px 22px #8260e538}.dog-challenge-start span{font-size:22px}.dog-challenge-foot{margin-top:18px;color:#aaa8c3;text-align:center;font-size:10px}
+.dog-active-game{width:min(100%,650px);margin:20px auto;padding:30px;border:1px solid #fff;border-radius:30px;background:rgba(255,255,255,.94);box-shadow:0 20px 60px #7052ad25;color:#302e60}.dog-game-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.dog-active-game .dog-play-head{margin:18px 0 10px;color:#7d7aa0}.dog-active-game .dog-play h2,.dog-active-game h2{color:#302e60}.dog-active-game .dog-progress{height:10px;background:#eeeaf7}.dog-active-game .dog-progress span{background:#8866ed}.dog-active-game .dog-answers button{background:#fff;border-color:#e9e4f5;color:#302e60}.dog-active-game .dog-answers button.picked{background:#f0eaff;border-color:#8866ed}.dog-active-game .dog-answers button.right{background:#e7f7ed;border-color:#74bd8d}.dog-active-game .dog-feedback{background:#f3efff;color:#302e60}.dog-active-game .dog-feedback p{color:#666487}
+.dog-standalone .dog-toast{background:#e8f7ed;color:#477a58;border:1px solid #d7efdf}.dog-standalone .dog-toast.error{background:#fff0f0;color:#a44e59}
+.dog-standalone .dog-rankings,.dog-standalone .dog-mail-card{background:rgba(255,255,255,.95);border-color:#fff;color:#302e60}
+.dog-standalone .dog-rankings h2,.dog-standalone .dog-mail-card h2{color:#302e60}
+.dog-standalone .dog-rankings>p,.dog-standalone .dog-mail-card>p{color:#8584a3}
+.dog-standalone .dog-rank-list>div{border-color:#eeeaf7;color:#77769b}.dog-standalone .dog-rank-list>div.unlocked{background:#e8f7ed;border-color:#d3ecdc;color:#4e8661}
+.dog-standalone .dog-mail-card label{color:#59577f}.dog-standalone .dog-mail-card input,.dog-standalone .dog-mail-card textarea{background:#fff;border-color:#e8e2f3;color:#302e60}
+.dog-standalone .dog-mail-types button,.dog-standalone .dog-mail-thread{background:#faf8ff;border-color:#eae5f5;color:#4e4b75}
+.dog-standalone .dog-mail-types button.selected{background:#f0eaff;border-color:#8d6af0}
+.dog-standalone .dog-mail-empty{background:#faf8ff;border-color:#eae5f5;color:#4e4b75}
+.dog-standalone .dog-mail-message{background:#f2effb}.dog-standalone .dog-mail-message.mine{background:#e9e1ff}
+.dog-standalone-footer{color:#aaa5c3}
+@media(max-width:820px){
+ .dog-standalone{padding:0 14px 22px}.dog-standalone-header{min-height:62px;margin-bottom:12px}
+ .dog-app-layout{grid-template-columns:minmax(0,1fr);gap:16px;max-width:480px;margin:0 auto}
+ .dog-dashboard-screen{min-height:0;padding:19px 17px 76px;border-radius:28px}
+ .dog-challenge-screen{display:none}
+ .dog-feature-card{min-height:108px}
+ .dog-standalone-header .dog-share-top{font-size:10px;min-height:34px;padding:0 10px}
+ .dog-standalone-main{padding-bottom:4px}
+ .dog-decoration{font-size:44px}
+}
+@media(max-width:420px){
+ .dog-greeting h1{font-size:27px}.dog-dashboard-screen{padding-right:14px;padding-left:14px}
+ .dog-daily-hero{min-height:166px;padding:17px 13px}.dog-hero-pup{right:-15px;font-size:99px}
+ .dog-daily-copy h2{font-size:18px}.dog-feature-card{padding:11px;min-height:102px}
+ .dog-feature-card>span{font-size:32px}.dog-feature-card strong{font-size:13px}.dog-feature-card small{font-size:10px}
+ .dog-header-actions{gap:6px}.dog-brand{font-size:15px}.dog-standalone-header .dog-xp{font-size:10px;padding:7px 9px}
+}
+@media(prefers-reduced-motion:reduce){.dog-feature-card{transition:none}}
