@@ -1605,3 +1605,5 @@ body{background:#101722;color:#eef2f7}.sidebar{background:#0b121d;border-color:#
  .dog-avatar-picker{padding:11px}.dog-avatar-options{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.dog-avatar-options button{font-size:25px}
  .dog-header-actions{gap:6px}.dog-standalone-header .dog-xp-button{font-size:12px;min-height:39px;padding:0 12px}
 }
+
+.dog-auth-feedback{width:min(100%,390px);margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#e8f7ed;color:#477b58;font-size:11px;line-height:1.45;text-align:left}.dog-auth-feedback.error{background:#fff0f1;color:#a64f5a}.dog-current-account{width:min(100%,390px);margin-top:12px}
